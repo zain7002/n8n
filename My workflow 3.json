@@ -1,0 +1,208 @@
+{
+  "name": "My workflow 3",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "Summarize an email\n\nSend an email\n\nSummarize an email and send the summary\n\nCreate a Google Calendar event\n\nUpdate a Google Calendar event"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        544,
+        32
+      ],
+      "id": "49a2cd25-7d31-49b9-a2a9-9c5acb2b6012",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        400,
+        240
+      ],
+      "id": "c51825c4-d547-4f19-9544-0d111aa5a44d",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "SpdvcEyTXdj4Knjz",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Limit', ``, 'number') }}",
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        704,
+        240
+      ],
+      "id": "3d02e6e5-10db-480b-a06a-5ecfa06a8714",
+      "name": "Get many messages in Gmail",
+      "webhookId": "c607a574-2caf-40a5-b26a-a0ea2478232b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "1mnukjpHdNhVQaMX",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger1').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        32
+      ],
+      "id": "178256d5-bacd-45e1-b1a6-47f4da012aa0",
+      "name": "Send a text message",
+      "webhookId": "74014396-a6bc-429f-b980-ac6a32bb1426",
+      "credentials": {
+        "telegramApi": {
+          "id": "A8K4IhIfZLge2pM4",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        832,
+        240
+      ],
+      "id": "58f76140-004f-4f31-9d24-557641da5c75",
+      "name": "Send a message in Gmail",
+      "webhookId": "99f91b6d-b8c0-45e8-bdb7-b51db5c02db9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "1mnukjpHdNhVQaMX",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        336,
+        32
+      ],
+      "id": "14a932cb-0976-43fb-a733-2949057ed58b",
+      "name": "Telegram Trigger1",
+      "webhookId": "673a531a-9f7b-4400-9331-9de4733545a3",
+      "credentials": {
+        "telegramApi": {
+          "id": "A8K4IhIfZLge2pM4",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many messages in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "2e79ed02-1fdf-497a-9f53-13e00a25a431",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b23392493651a624cbe017b8b3f1fd67277173d0417af84c5e952a7bb9a8a866"
+  },
+  "id": "WiDOL8VZ6eWMOfKB",
+  "tags": []
+}
